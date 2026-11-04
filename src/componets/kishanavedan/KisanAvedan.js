@@ -200,7 +200,7 @@ export default function KisanAavedan() {
           scheme:"vermicompost",
           lists: JSON.parse(JSON.stringify(LISTS)),
           norm:{ vRate:75, vCap:24998, vStdCost:33333 },
-          f:{name:"",father:"",village:"",post:"",block:userData.block,dist:userData.dist,mob:"",aadhar:"",khasra:"",bank:"",branch:"",acct:"",ifsc:"",cat:"सामान्य",farmerCat:"सीमांत",hortiCard:"",tehsil:userData.tehsil,proposedArea:"",irrigation:"उपलब्ध", gender:"",mbAmt:"", date:new Date().toISOString().slice(0,10), place:"", officer:"", desig:""},
+          f:{name:"",father:"",village:"",post:"",block:userData.block,dist:userData.dist,mob:"",aadhar:"",khasra:"",bank:"",branch:"",acct:"",ifsc:"",cat:"सामान्य",farmerCat:"सीमांत",hortiCard:"",tehsil:userData.tehsil,proposedArea:"",irrigation:"उपलब्ध", gender:"",mbAmt:"", date:new Date().toISOString().slice(0,10), anudan_date:new Date().toISOString().slice(0,10), place:"", officer:"", desig:""},
           vermi:[
             {item:"ईंट", amt:""},
             {item:"सीमेंट", amt:""},
@@ -329,10 +329,12 @@ export default function KisanAavedan() {
           };
         }
         function payloadDate(){
+          const anudanDate = S.f.anudan_date || S.f.date || new Date().toISOString().slice(0,10);
           return {
             form_id: FORM_ID,
             place: S.f.place || "",
-            date: S.f.date || new Date().toISOString().slice(0,10)
+            date: anudanDate,
+            anudan_date: anudanDate
           };
         }
         function payloadMb(){
@@ -569,7 +571,7 @@ export default function KisanAavedan() {
             + '<div class="st">स्थान एवं दिनांक</div>'
             + '<div class="grid2">'
             +   '<div class="field"><label>स्थान</label><input data-f="place" value="' + esc(f.place||"") + '" placeholder="स्थान का नाम"></div>'
-            +   '<div class="field"><label>दिनांक</label><input type="date" data-f="date" value="' + esc(f.date||"") + '"></div>'
+            +   '<div class="field"><label>दिनांक</label><input type="date" data-f="date" value="' + esc(f.anudan_date||f.date||"") + '"></div>'
             + '</div>'
 
             + '<div class="st">7. घोषणा</div>'
@@ -627,7 +629,7 @@ export default function KisanAavedan() {
           const name = esc(f.name||"…………"), father = esc(f.father||"…………"), village = esc(f.village||"…………"),
                 post = esc(f.post||"…………"), tehsil = esc(f.tehsil||"…………"), dist = esc(f.dist||"…………"),
                 horti = esc(f.hortiCard||"…………"), khasra = esc(f.khasra||"…………");
-          const place = esc(f.place||"…………"), date = esc(f.date||"…………"), mob = esc(f.mob||"…………");
+          const place = esc(f.place||"…………"), date = esc(f.anudan_date||f.date||"…………"), mob = esc(f.mob||"…………");
 
           document.getElementById("affidavitOut").innerHTML = 
             '<div class="appdoc" style="padding:34px 40px">'
@@ -735,6 +737,14 @@ export default function KisanAavedan() {
             + '<div style="margin-top:12px">संलग्न : बिल / वाउचर, एम०बी० (मापपुस्तिका), जियो टैग कलर फोटोग्राफ, कृषक का शपथ-पत्र आदि।</div>'
 
             + '<div class="st">5. कृषक का प्रमाणपत्र</div>'
+            + '<div class="certificate-date-editor noprint">'
+            + '<div class="st">दिनांक एवं स्थान (भरें)</div>'
+            + '<div class="grid2">'
+            +   '<div class="field"><label>दिनांक</label><input type="date" data-f="date" value="' + esc(S.f.anudan_date||S.f.date||"") + '"></div>'
+            +   '<div class="field"><label>स्थान</label><input data-f="place" value="' + esc(S.f.place||"") + '" placeholder="स्थान का नाम"></div>'
+            + '</div>'
+            + saveBar("date", "दिनांक एवं स्थान")
+            + '</div>'
             + '<div class="report-box">प्रमाणित किया जाता है कि मेरे द्वारा राज्य सेक्टर योजना अन्तर्गत वर्मी कम्पोस्ट इकाई के निर्माण पर उक्तानुसार धनराशि व्यय की गई है। अतः राजसहायता की धनराशि <b id="oSub1">—</b> (<span id="oWords1">…………</span>) का भुगतान मुझे करने की कृपा कीजिएगा।</div>'
             + '<div class="farmer-signature" style="display:flex;justify-content:space-between;gap:30px;margin-top:24px;line-height:1.8">'
             +   '<div>दिनांक : <b id="bill_date_disp">…………</b><br>स्थान : <b id="bill_place_disp">…………</b></div>'
@@ -744,7 +754,6 @@ export default function KisanAavedan() {
             + '<div class="st">6. प्रभारी की आख्या एवं सत्यापन</div>'
             + '<div class="report-box">प्रमाणित किया जाता है कि मेरे द्वारा वर्मी कम्पोस्ट इकाई के निर्माण कार्य का स्थलीय निरीक्षण कर लिया गया है तथा इकाई विभागीय मानक (10 फीट × 8 फीट × 2.5 फीट) के अनुरूप पूर्ण पायी गयी। एम०बी० (मापपुस्तिका) के अनुसार कनिष्ठ अभियन्ता द्वारा तैयार मूल्यांकन धनराशि : <b id="xMbVerify">…………</b>। बिल में दर्शायी गयी कुल राशि : <b id="xBillVerify">…………</b>। बिल, एम०बी० एवं स्थलीय सत्यापन का मिलान करने के उपरान्त लागू आधार पर देय राजसहायता धनराशि <b id="xSubVerify">—</b> कृषक को भुगतान हेतु देयक सत्यापित कर संस्तुति सहित अग्रसारित।</div>'
             + '<div class="report-sign" style="margin-top:24px;text-align:right;line-height:1.8">हस्ताक्षर प्रभारी<br>…………</div>'
-            + saveBar("date", "दिनांक एवं स्थान")
             + '</div>';
             
           document.querySelectorAll("#billOut [data-f]").forEach(el=>{ if(S.f[el.dataset.f]!==undefined) el.value = S.f[el.dataset.f]; });
@@ -771,7 +780,7 @@ export default function KisanAavedan() {
           set("xMbVerify", c.mb ? fmt0(c.mb) : "…………");
           set("xBillVerify", c.bill > 0 ? fmt0(c.bill) : "…………");
           set("xSubVerify", fmt0(c.sub));
-          set("bill_date_disp", esc(S.f.date||"…………"));
+          set("bill_date_disp", esc(S.f.anudan_date||S.f.date||"…………"));
           set("bill_place_disp", esc(S.f.place||"…………"));
         }
         function refreshWorkTotals(){
@@ -899,7 +908,8 @@ export default function KisanAavedan() {
           S.f.acct = p.account || "";
           S.f.ifsc = p.ifsc || "";
           S.f.place = p.place || "";
-          S.f.date = p.date || new Date().toISOString().slice(0,10);
+          S.f.anudan_date = p.anudan_date || rec.anudan_date || p.date || rec.date || new Date().toISOString().slice(0,10);
+          S.f.date = S.f.anudan_date;
           S.f.hortiCard = p.horticulture_card || "";
           S.f.tehsil = p.tehsil || userData.tehsil || "";
 
@@ -972,7 +982,8 @@ export default function KisanAavedan() {
               account: "",
               ifsc: "",
               place: "",
-              date: new Date().toISOString().slice(0,10)
+              date: new Date().toISOString().slice(0,10),
+              anudan_date: new Date().toISOString().slice(0,10)
             };
             const res = await apiFetch(API_VERMI, {
               method:"POST",
@@ -1010,6 +1021,7 @@ export default function KisanAavedan() {
           }
           if(t.dataset && t.dataset.f){
             S.f[t.dataset.f] = t.value;
+            if(t.dataset.f === "date") S.f.anudan_date = t.value;
             refresh();
             const activeView = cur==="filling" ? subCur : cur;
             if(activeView==="application"){
@@ -1028,6 +1040,7 @@ export default function KisanAavedan() {
           const t = e.target;
           if(t.dataset && t.dataset.f){
             S.f[t.dataset.f] = t.value;
+            if(t.dataset.f === "date") S.f.anudan_date = t.value;
             const activeView = cur==="filling" ? subCur : cur;
             if(t.dataset.f === "gender"){
               if(activeView==="application") buildVermiApplication();
@@ -1447,6 +1460,7 @@ function formatPreviewFields(clone) {
           sheet.className = "pv-sheet";
           const clone = target.cloneNode(true);
           clone.classList.add("on");
+          clone.querySelectorAll(".certificate-date-editor").forEach(el => el.remove());
           if(activeView === "affidavit"){
             clone.querySelectorAll(".aff-preview-hide-date").forEach(el => el.remove());
           }
