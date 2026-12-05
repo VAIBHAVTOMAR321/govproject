@@ -749,14 +749,13 @@ export default function KisanAavedanPortal() {
           const title = document.getElementById("standardsTitle");
           if (!body) return;
           if (title) title.textContent = "फेंसिंग राजसहायता के मानक";
-          S.norm.fRate = 80;
           S.norm.fCostHa = 200000;
           S.norm.fCap = 0;
           safeSetHTML(
             "standardsBody",
             `<div class="grid">
             <div><label class="f">फेंसिंग राजसहायता दर (%) — सभी श्रेणियों के लिए समान</label>
-              <select data-norm="fRate" disabled><option value="50">50%</option><option value="80" selected>80%</option></select></div>
+              <select data-norm="fRate"><option value="50">50%</option><option value="80">80%</option></select></div>
             <div><label class="f">इकाई लागत ₹ प्रति हेक्टेयर</label><input data-norm="fCostHa" value="200000" inputmode="decimal" readonly disabled></div>
             <div><label class="f">अतिरिक्त अधिकतम सीमा ₹ (वैकल्पिक)</label><input data-norm="fCap" value="0" inputmode="decimal" readonly disabled></div>
           </div>
@@ -1774,6 +1773,19 @@ export default function KisanAavedanPortal() {
             t.textContent = fmtN(sum(k));
           });
           refresh();
+        }
+        function syncRateControls() {
+          document
+            .querySelectorAll('[data-norm="fRate"], #appRate')
+            .forEach((el) => {
+              el.value = String(S.norm.fRate);
+            });
+        }
+        function updateFencingRate(value) {
+          S.norm.fRate = value;
+          syncRateControls();
+          refresh();
+          if (cur === "application") updateApplicationDerived();
         }
 
         /* SERVER API */
@@ -2856,6 +2868,10 @@ export default function KisanAavedanPortal() {
 
         const onDocInput = (e) => {
           const t = e.target;
+          if (t.id === "appRate") {
+            updateFencingRate(t.value);
+            return;
+          }
           if (t.dataset.land) {
             const i = +t.dataset.land,
               k = t.dataset.k;
@@ -2929,6 +2945,10 @@ export default function KisanAavedanPortal() {
               if (cur === "application") updateApplicationDerived();
             }
           } else if (t.dataset.norm) {
+            if (t.dataset.norm === "fRate") {
+              updateFencingRate(t.value);
+              return;
+            }
             S.norm[t.dataset.norm] = t.value;
             refresh();
             if (cur === "application") buildApplication();
@@ -2942,6 +2962,20 @@ export default function KisanAavedanPortal() {
         };
         const onDocChange = (e) => {
           const t = e.target;
+          if (t.id === "appRate") {
+            updateFencingRate(t.value);
+            return;
+          }
+          if (t.dataset.norm) {
+            if (t.dataset.norm === "fRate") {
+              updateFencingRate(t.value);
+              return;
+            }
+            S.norm[t.dataset.norm] = t.value;
+            refresh();
+            if (cur === "application") buildApplication();
+            return;
+          }
           if (t.dataset.f) {
             S.f[t.dataset.f] = t.value;
             refresh();
@@ -2950,12 +2984,6 @@ export default function KisanAavedanPortal() {
             } else {
               if (cur === "application") updateApplicationDerived();
             }
-          }
-          if (t.id === "appRate") {
-            S.norm.fRate = t.value;
-            refresh();
-            if (cur === "application") updateApplicationDerived();
-            return;
           }
           if (t.dataset.land) {
             const i = +t.dataset.land,
